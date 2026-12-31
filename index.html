@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Happy New Year 2027 ✨</title>
+<meta name="description" content="A cinematic New Year 2027 celebration with countdown, fireworks, wishes and a mini game."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ===================== 1. THEME & BASE ===================== */
+:root{--bg:#050714;--gold:#ffd27a;--pink:#ff4fa3;--blue:#3ec7ff;--txt:#eef2ff;--muted:#b4bde3;--edge:rgba(255,255,255,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:400 16px/1.6 Poppins,system-ui,sans-serif;overflow-x:hidden}
+body.fine,body.fine *{cursor:none!important}
+body::before{content:"";position:fixed;inset:-40%;z-index:-2;background:conic-gradient(from 0deg,#0b1030,#3a0f3d,#06304a,#0b1030,#4a0d33,#0b1030);opacity:.6;animation:spin 40s linear infinite,hue 14s linear infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hue{from{filter:blur(70px) hue-rotate(0)}to{filter:blur(70px) hue-rotate(80deg)}}
+section{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 6vw;overflow:hidden;text-align:center}
+h2{font:900 clamp(2rem,5vw,3.6rem)/1.15 "Playfair Display",serif;margin-bottom:14px;background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:2}
+.sub{color:var(--muted);max-width:600px;margin:0 auto 30px;position:relative;z-index:2}
+.glass{background:rgba(255,255,255,.06);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid var(--edge);border-radius:22px;box-shadow:0 0 28px color-mix(in srgb,var(--blue) 18%,transparent),0 0 60px color-mix(in srgb,var(--pink) 10%,transparent)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none}
+.o1{width:38vmax;height:38vmax;background:var(--pink);left:-10%;top:-10%}
+.o2{width:34vmax;height:34vmax;background:var(--blue);right:-8%;bottom:-8%}
+.o3{width:30vmax;height:30vmax;background:var(--gold);opacity:.22;left:50%;top:20%;margin-left:-15vmax}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#prog{position:fixed;left:0;top:0;height:4px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue));z-index:70}
+
+/* ===================== 2. LOADER ===================== */
+#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.ring{width:86px;height:86px;border-radius:50%;border:3px solid rgba(255,255,255,.08);border-top-color:var(--gold);border-right-color:var(--pink);box-shadow:0 0 34px color-mix(in srgb,var(--gold) 50%,transparent);animation:spin 1s linear infinite}
+.loadtxt{letter-spacing:.2em;color:var(--muted);animation:fade 1.6s ease-in-out infinite}
+@keyframes fade{50%{opacity:.35}}
+
+/* ===================== 3. HERO ===================== */
+#hero{min-height:100vh}
+.stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px}
+.kicker{letter-spacing:.35em;text-transform:uppercase;font-size:.78rem;color:var(--gold)}
+.hero-title{font:900 clamp(2.6rem,10.5vw,9rem)/1.05 "Playfair Display",serif}
+.ch{display:inline-block;opacity:0;transition:opacity .25s}
+.ch.on{opacity:1}
+.ch.shine{color:transparent;background:linear-gradient(100deg,var(--gold) 35%,#fff 50%,var(--pink) 65%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:shim 3s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.gl{animation:gl .28s steps(2) 1}
+@keyframes gl{0%{transform:translate(-3px,0) skewX(-10deg);filter:drop-shadow(-2px 0 var(--pink)) drop-shadow(2px 0 var(--blue))}50%{transform:translate(3px,-1px) skewX(6deg)}100%{transform:none;filter:none}}
+.greet{font-size:clamp(1.05rem,2.4vw,1.4rem);color:var(--muted);min-height:2em;max-width:640px}
+.namebox{padding:18px 22px;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px)}
+.namebox label,.palette small{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.namebox input{background:rgba(5,7,20,.6);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 16px;color:var(--txt);font:600 1.05rem Poppins,sans-serif;outline:none;transition:box-shadow .3s,border-color .3s}
+.namebox input:focus{border-color:var(--blue);box-shadow:0 0 22px color-mix(in srgb,var(--blue) 50%,transparent)}
+.palette{display:flex;flex-direction:column;align-items:center;gap:10px}
+.swatches{display:flex;gap:12px}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid #fff3;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.sw:hover{transform:scale(1.15)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #fff}
+.sw.s1{background:linear-gradient(135deg,#ffd27a,#ff4fa3)}
+.sw.s2{background:linear-gradient(135deg,#7ff5ff,#4d7cff)}
+.sw.s3{background:linear-gradient(135deg,#9dffb0,#b58cff)}
+.scroll-ind{position:absolute;bottom:34px;left:0;right:0;text-align:center;color:var(--gold);text-decoration:none;letter-spacing:.3em;font-size:.75rem;text-transform:uppercase;animation:pulse 1.8s ease-in-out infinite;z-index:2}
+@keyframes pulse{0%,100%{opacity:.4;margin-top:0}50%{opacity:1;margin-top:10px}}
+
+/* ===================== 4. COUNTDOWN ===================== */
+.flips{display:grid;grid-template-columns:repeat(4,minmax(72px,1fr));gap:clamp(10px,2vw,22px);width:min(94vw,820px);position:relative;z-index:2}
+.flipcard{position:relative;padding:clamp(20px,4vw,38px) 8px;transition:transform .3s,box-shadow .3s}
+.flipcard:hover{transform:translateY(-6px);box-shadow:0 0 40px color-mix(in srgb,var(--pink) 40%,transparent)}
+.flipcard::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.num{display:inline-block;transform-origin:50% 100%;font:900 clamp(2.4rem,8vw,5.5rem)/1 "Playfair Display",serif;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbl{margin-top:10px;font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.flip-anim{animation:flipin .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes flipin{from{transform:rotateX(-90deg);opacity:0}to{transform:none;opacity:1}}
+.zero{margin-top:30px;min-height:1.2em;font:900 clamp(1.8rem,6vw,3.6rem)/1.2 "Playfair Display",serif;color:var(--gold);text-shadow:0 0 24px color-mix(in srgb,var(--gold) 60%,transparent);position:relative;z-index:2}
+.countnote{margin-top:18px;color:var(--muted);font-size:.95rem;position:relative;z-index:2}
+
+/* ===================== 5. RECAP ===================== */
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;width:min(100%,1000px);position:relative;z-index:2}
+.stat{padding:34px 20px;transition:transform .4s,border-color .4s}
+.stat:hover{transform:translateY(-8px) rotate(-1deg);border-color:var(--pink)}
+.stat b{display:block;font:900 clamp(2.6rem,6vw,4.2rem)/1 "Playfair Display",serif;background:linear-gradient(135deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:.9rem;color:var(--muted);letter-spacing:.05em}
+
+/* ===================== 6. FIREWORKS / FORTUNE / MOOD / RESOLUTIONS ===================== */
+#fw{position:fixed;left:0;top:0;pointer-events:none;z-index:40}
+.tr{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:90;background:radial-gradient(circle,#fff 0,var(--gold) 35%,var(--pink) 70%,transparent 72%);mix-blend-mode:screen}
+.btn{position:relative;overflow:hidden;display:inline-block;padding:14px 32px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,transparent),color-mix(in srgb,var(--pink) 18%,transparent));color:var(--txt);font:600 1rem Poppins,sans-serif;cursor:pointer;box-shadow:0 0 22px color-mix(in srgb,var(--gold) 25%,transparent);transition:box-shadow .3s;will-change:transform;z-index:2}
+.btn:hover{box-shadow:0 0 36px color-mix(in srgb,var(--pink) 55%,transparent)}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg)}
+.btn:hover::after{animation:sweep .9s ease}
+@keyframes sweep{to{left:130%}}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);pointer-events:none;animation:rip .7s linear forwards}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+#snd{position:fixed;right:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;font-size:1.2rem;color:var(--txt);cursor:pointer;display:grid;place-items:center}
+.fortune{width:min(92vw,520px);padding:36px 28px;min-height:150px;display:flex;align-items:center;justify-content:center;font:italic 700 clamp(1.2rem,3vw,1.7rem)/1.4 "Playfair Display",serif;color:var(--gold);position:relative;z-index:2;margin-bottom:26px}
+.moodwrap{width:min(92vw,520px);padding:30px 26px;position:relative;z-index:2;margin-top:34px}
+.moodwrap input[type=range]{width:100%;accent-color:var(--pink);margin:14px 0}
+#moodOut{font:700 1.5rem "Playfair Display",serif;color:var(--blue);min-height:2em}
+.rform{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(92vw,640px);position:relative;z-index:2}
+.rform input{flex:1 1 260px;background:rgba(5,7,20,.6);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:14px 20px;color:var(--txt);font:500 1rem Poppins,sans-serif;outline:none}
+.rform input:focus{border-color:var(--pink);box-shadow:0 0 20px color-mix(in srgb,var(--pink) 45%,transparent)}
+.rlist{list-style:none;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:26px;width:min(92vw,820px);position:relative;z-index:2}
+.seal{position:relative;padding:16px 42px 16px 22px;border-radius:16px;font-weight:600;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 20%,transparent),color-mix(in srgb,var(--blue) 18%,transparent));border:1px dashed var(--gold);animation:stamp .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:scale(1.8) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.seal button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.seal button:hover{color:var(--pink)}
+.empty{color:var(--muted);font-style:italic;position:relative;z-index:2}
+
+/* ===================== 7. WISH CARDS ===================== */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;width:min(100%,1100px);position:relative;z-index:2}
+.wish-wrap{perspective:900px}
+.wish{position:relative;height:220px;transform-style:preserve-3d;cursor:pointer;border-radius:22px;outline:none}
+.wish:focus-visible{box-shadow:0 0 0 2px var(--blue)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.wish.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;gap:12px;overflow:hidden}
+.face::before{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.18),transparent);transition:left .9s ease;pointer-events:none}
+@media(hover:hover){.wish:hover .face::before{left:140%}}
+.face h3{font:700 1.3rem/1.3 "Playfair Display",serif}
+.face p{font-size:1.02rem}
+.front{background:linear-gradient(160deg,rgba(255,255,255,.08),color-mix(in srgb,var(--pink) 12%,transparent))}
+.back{transform:rotateY(180deg);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,transparent),color-mix(in srgb,var(--blue) 18%,transparent))}
+.hint{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+
+/* ===================== 8. LETTER ===================== */
+.letter{max-width:720px;padding:clamp(28px,5vw,56px);text-align:left;position:relative;z-index:2}
+.ldear{font:700 1.6rem "Playfair Display",serif;color:var(--gold);margin-bottom:18px}
+.lbody{font-size:clamp(1.05rem,2vw,1.25rem);line-height:2}
+.w{display:inline-block;margin-right:.25em}
+.lsign{margin-top:24px;font-family:"Playfair Display",serif;font-style:italic;color:var(--pink);text-align:right}
+
+/* ===================== 9. GAME ===================== */
+.arena{width:min(94vw,720px);padding:22px;position:relative;z-index:2}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:1.1rem}
+.hud b{color:var(--gold);font-size:1.5rem}
+.gmsg{min-height:1.6em;color:var(--blue);margin-bottom:10px}
+#field{position:relative;height:min(60vh,420px);overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--blue) 12%,transparent),transparent 70%)}
+.item{position:absolute;top:0;background:none;border:0;font-size:clamp(24px,4vw,32px);user-select:none;touch-action:manipulation;will-change:transform;filter:drop-shadow(0 0 8px var(--gold));cursor:pointer}
+
+/* ===================== 10. FINALE ===================== */
+#finale{min-height:70vh;gap:24px;position:relative;z-index:2}
+.big{font:900 clamp(2.6rem,9vw,7rem)/1.05 "Playfair Display",serif;background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 6s linear infinite;display:inline-block;padding:10px}
+#shareMsg{color:var(--muted);font-size:.95rem;word-break:break-all;max-width:90vw;min-height:1.5em}
+.credit{color:var(--muted);font-size:.85rem;opacity:.7}
+
+/* ===================== 11. RESPONSIVE & A11Y ===================== */
+@media(max-width:700px){.flips{grid-template-columns:repeat(2,1fr)}.wish{height:200px}}
+@media(hover:none){.tr{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div id="prog" aria-hidden="true"></div>
+<div id="loader" role="status" aria-live="polite"><div class="ring" aria-hidden="true"></div><p class="loadtxt">Loading the magic...</p></div>
+<canvas id="fw" aria-hidden="true"></canvas>
+<button id="snd" class="glass" aria-label="Turn background sound on or off" aria-pressed="false">🔇</button>
+
+<!-- 1. HERO -->
+<section id="hero">
+  <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+  <div class="orb o1" data-speed="25"></div>
+  <div class="orb o2" data-speed="45"></div>
+  <div class="hero-inner" data-speed="6">
+    <p class="kicker">✦ Welcome to a brand new chapter ✦</p>
+    <h1 class="hero-title" id="title" aria-label="Happy New Year 2027"></h1>
+    <p class="greet" id="greet" aria-live="polite"></p>
+    <div class="glass namebox">
+      <label for="nm">What's your name?</label>
+      <input id="nm" type="text" maxlength="20" autocomplete="given-name" placeholder="Type your name"/>
+    </div>
+    <div class="palette">
+      <small>Pick your glow</small>
+      <div class="swatches" role="group" aria-label="Color palette">
+        <button class="sw s1" data-pal="sunset" aria-pressed="true" aria-label="Sunset palette"></button>
+        <button class="sw s2" data-pal="ocean" aria-pressed="false" aria-label="Ocean palette"></button>
+        <button class="sw s3" data-pal="aurora" aria-pressed="false" aria-label="Aurora palette"></button>
+      </div>
+    </div>
+  </div>
+  <a href="#countdown" class="scroll-ind" aria-label="Scroll to countdown">Scroll ↓</a>
+</section>
+
+<!-- 2. COUNTDOWN -->
+<section id="countdown">
+  <div class="orb o3" data-speed="30"></div>
+  <h2 data-reveal>Until 2027 arrives</h2>
+  <p class="sub" data-reveal>Every second is one step closer to a fresh start. Hover a card to lift it.</p>
+  <div class="flips" data-reveal>
+    <div class="flipcard glass" id="f-days"><div class="num">00</div><div class="lbl">Days</div></div>
+    <div class="flipcard glass" id="f-hours"><div class="num">00</div><div class="lbl">Hours</div></div>
+    <div class="flipcard glass" id="f-minutes"><div class="num">00</div><div class="lbl">Minutes</div></div>
+    <div class="flipcard glass" id="f-seconds"><div class="num">00</div><div class="lbl">Seconds</div></div>
+  </div>
+  <p class="countnote" id="countnote"></p>
+  <p class="zero" id="zero" aria-live="polite"></p>
+</section>
+
+<!-- 3. 2026 RECAP -->
+<section id="recap">
+  <h2 data-reveal>2026, in numbers</h2>
+  <p class="sub" data-reveal>Every number is a small reminder that you kept going.</p>
+  <div class="recap">
+    <div class="glass stat" data-reveal><b data-count="365">0</b><span>Days you showed up</span></div>
+    <div class="glass stat" data-reveal><b data-count="128">0</b><span>Small wins celebrated</span></div>
+    <div class="glass stat" data-reveal><b data-count="52">0</b><span>Late-night conversations</span></div>
+    <div class="glass stat" data-reveal><b data-count="7">0</b><span>Dreams you chased</span></div>
+  </div>
+</section>
+
+<!-- 4. FIREWORKS -->
+<section id="fwsec">
+  <h2 data-reveal>Light up the sky</h2>
+  <p class="sub" data-reveal>Click anywhere on the screen to launch a firework. Press <b>F</b> for a surprise, or use the button below.</p>
+  <button class="btn mag" id="fwbtn" data-reveal aria-label="Launch fireworks">Launch fireworks 🎆</button>
+</section>
+
+<!-- 5. FORTUNE + MOOD -->
+<section id="fortune">
+  <h2 data-reveal>Your 2027 fortune</h2>
+  <p class="sub" data-reveal>Open your fortune, then tell us how you really feel about the year ahead.</p>
+  <div class="glass fortune" id="fortuneOut" aria-live="polite">Tap the button to reveal what 2027 has in store.</div>
+  <button class="btn mag" id="fortuneBtn">Open my fortune 🔮</button>
+  <div class="glass moodwrap" data-reveal>
+    <label for="mood" style="color:var(--gold);letter-spacing:.15em;text-transform:uppercase;font-size:.8rem">How do you feel about 2027?</label>
+    <input id="mood" type="range" min="0" max="100" value="70" aria-label="Mood about 2027"/>
+    <p id="moodOut">Excited and ready 🚀</p>
+  </div>
+</section>
+
+<!-- 6. RESOLUTIONS -->
+<section id="resolutions">
+  <h2 data-reveal>Seal your resolutions</h2>
+  <p class="sub" data-reveal>Write up to six goals for 2027. Each one gets stamped and sealed.</p>
+  <form class="rform" id="rform" autocomplete="off">
+    <input id="rin" type="text" maxlength="60" placeholder="e.g. Read 12 books, Learn to surf" aria-label="Your resolution"/>
+    <button class="btn mag" type="submit">Seal it ✦</button>
+  </form>
+  <ul class="rlist" id="rlist" aria-live="polite"><li class="empty">No resolutions yet. Your future self is waiting.</li></ul>
+</section>
+
+<!-- 7. WISH CARDS -->
+<section id="wishes">
+  <h2 data-reveal>Wishes for you</h2>
+  <p class="sub" data-reveal>Tap a card to reveal the little extra line hidden behind it.</p>
+  <div class="wgrid" id="wgrid"></div>
+</section>
+
+<!-- 8. LETTER -->
+<section id="letter">
+  <div class="letter glass" id="lbox">
+    <p class="ldear" id="ldear">Dear friend,</p>
+    <p class="lbody" id="lbody"></p>
+    <p class="lsign">With love ✨</p>
+  </div>
+</section>
+
+<!-- 9. GAME -->
+<section id="game">
+  <h2 data-reveal>Resolution Catcher</h2>
+  <p class="sub" data-reveal>Catch the falling stars and gifts. Reach 10 points to win.</p>
+  <div class="glass arena" id="arena" data-reveal>
+    <div class="hud">
+      <span>Score: <b id="score">0</b> / 10</span>
+      <button class="btn mag" id="gstart">Start</button>
+    </div>
+    <p class="gmsg" id="gmsg" aria-live="polite">Ready when you are ⭐</p>
+    <div id="field"></div>
+  </div>
+</section>
+
+<!-- 10. FINALE -->
+<footer id="finale">
+  <p class="big mag" data-str=".12" data-reveal>See you in 2027 ✨</p>
+  <button class="btn mag" id="share">Share with a friend 🔗</button>
+  <p id="shareMsg" aria-live="polite"></p>
+  <p class="credit">Made with love for the new year</p>
+</footer>
+
+<script>
+/* ===================== 0. HELPERS & STATE ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(pointer:fine)').matches;
+const TARGET = new Date('2027-01-01T00:00:00');
+const COL = ['#ffd27a', '#ff4fa3', '#3ec7ff', '#ffffff', '#b58cff'];
+let name = (new URLSearchParams(location.search).get('name') || '').trim().slice(0, 20);
+gsap.registerPlugin(ScrollTrigger);
+if (FINE) document.body.classList.add('fine');
+
+/* ===================== 1. CANVAS SETUP ===================== */
+const hero = $('#hero'), stars = $('#stars'), sc = stars.getContext('2d');
+const fw = $('#fw'), fc = fw.getContext('2d');
+let W = 0, H = 0, HW = 0, HH = 0, DPR = 1, S = [];
+const NS = RM ? 0 : (innerWidth < 700 ? 80 : 170);
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; HW = hero.clientWidth; HH = hero.clientHeight;
+  stars.width = HW * DPR; stars.height = HH * DPR;
+  fw.width = W * DPR; fw.height = H * DPR;
+  fw.style.width = W + 'px'; fw.style.height = H + 'px';
+  sc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  S = Array.from({ length: NS }, () => ({ x: Math.random() * HW, y: Math.random() * HH, z: Math.random() * .9 + .2, p: Math.random() * 6.28 }));
+}
+addEventListener('resize', resize);
+resize();
+
+/* ===================== 2. POINTER & CURSOR TRAIL ===================== */
+let mx = 0, my = 0, tmx = 0, tmy = 0, cx = -100, cy = -100;
+addEventListener('pointermove', e => {
+  tmx = e.clientX / W * 2 - 1; tmy = e.clientY / H * 2 - 1;
+  cx = e.clientX; cy = e.clientY;
+}, { passive: true });
+
+const TR = [];
+if (FINE && !RM) {
+  for (let i = 0; i < 12; i++) {
+    const d = document.createElement('div');
+    d.className = 'tr';
+    d.style.width = d.style.height = (18 - i) + 'px';
+    document.body.appendChild(d);
+    TR.push({ el: d, x: -100, y: -100 });
+  }
+}
+
+/* ===================== 3. FIREWORKS ENGINE ===================== */
+const P = [];
+let fwDirty = false, AC = null, soundOn = false;
+
+function pop() {
+  if (!soundOn) return;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(60, t + .3);
+  g.gain.setValueAtTime(.12, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + .35);
+  o.connect(g).connect(AC.destination);
+  o.start(); o.stop(t + .36);
+}
+
+function burst(x, y, n = 70, spd = 5.5, cols = COL, g = .05, d = .014) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, v = Math.random() * spd + .6;
+    P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, d: d * (.7 + Math.random() * .6), c: cols[i % cols.length], s: Math.random() * 1.8 + 1, g });
+  }
+  fwDirty = true;
+  pop();
+}
+
+function rocket(x) {
+  P.push({ r: 1, x, y: H, vy: -(Math.random() * 4 + 11), c: COL[(Math.random() * 4) | 0] });
+  fwDirty = true;
+}
+
+function confetti(x, y, n = 110) {
+  burst(x, y, n, 9, ['#ffd27a', '#ff4fa3', '#3ec7ff', '#ffffff'], .16, .009);
+}
+
+function drawFW() {
+  if (!P.length) { if (fwDirty) { fc.clearRect(0, 0, W, H); fwDirty = false; } return; }
+  fc.globalCompositeOperation = 'destination-out';
+  fc.fillStyle = 'rgba(0,0,0,.22)';
+  fc.fillRect(0, 0, W, H);
+  fc.globalCompositeOperation = 'lighter';
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i];
+    if (p.r) {
+      p.y += p.vy; p.vy += .09;
+      if (Math.random() < .7) P.push({ x: p.x + (Math.random() - .5) * 2, y: p.y, vx: 0, vy: .4, l: .7, d: .04, c: p.c, s: 1.2, g: 0 });
+      if (p.vy >= -.6) { burst(p.x, p.y, 85, 6); P.splice(i, 1); continue; }
+      fc.globalAlpha = 1; fc.fillStyle = p.c; fc.beginPath(); fc.arc(p.x, p.y, 2, 0, 6.283); fc.fill();
+      continue;
+    }
+    p.vx *= .98; p.vy = p.vy * .98 + p.g; p.x += p.vx; p.y += p.vy; p.l -= p.d;
+    if (p.l <= 0) { P.splice(i, 1); continue; }
+    fc.globalAlpha = p.l; fc.fillStyle = p.c;
+    fc.beginPath(); fc.arc(p.x, p.y, p.s, 0, 6.283); fc.fill();
+  }
+  fc.globalAlpha = 1; fc.globalCompositeOperation = 'source-over';
+}
+
+/* ===================== 4. MAIN RAF LOOP ===================== */
+function tick() {
+  if (S.length) {
+    sc.clearRect(0, 0, HW, HH);
+    mx += (tmx - mx) * .06; my += (tmy - my) * .06;
+    const t = performance.now() / 1000;
+    for (const s of S) {
+      s.y += s.z * .12; if (s.y > HH) s.y = 0;
+      const px = s.x + mx * s.z * 34, py = s.y + my * s.z * 34;
+      sc.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 1.5 + s.p));
+      sc.fillStyle = s.z > .8 ? '#ffd27a' : s.z > .5 ? '#3ec7ff' : '#ff4fa3';
+      sc.beginPath(); sc.arc(px, py, s.z * 1.8, 0, 6.283); sc.fill();
+    }
+    sc.globalAlpha = 1;
+  }
+  if (TR.length) {
+    let tx = cx, ty = cy;
+    for (const t of TR) {
+      t.x += (tx - t.x) * .4; t.y += (ty - t.y) * .4;
+      const sz = parseFloat(t.el.style.width);
+      t.el.style.transform = `translate3d(${t.x - sz / 2}px,${t.y - sz / 2}px,0)`;
+      tx = t.x; ty = t.y;
+    }
+  }
+  drawFW();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ===================== 5. TYPEWRITER + GLITCH TITLE ===================== */
+async function typeTitle() {
+  const t = $('#title'), txt = 'HAPPY NEW YEAR 2027', spans = [];
+  for (const ch of txt) {
+    if (ch === ' ') { t.appendChild(document.createTextNode(' ')); continue; }
+    const s = document.createElement('span');
+    s.className = 'ch'; s.textContent = ch;
+    t.appendChild(s); spans.push(s);
+  }
+  for (const s of spans) { s.classList.add('on'); await sleep(RM ? 0 : 80); }
+  spans.forEach((s, i) => { s.classList.add('shine'); s.style.animationDelay = (i * .12) + 's'; });
+  if (!RM) setInterval(() => {
+    const s = spans[(Math.random() * spans.length) | 0];
+    s.classList.add('gl');
+    setTimeout(() => s.classList.remove('gl'), 280);
+  }, 1900);
+}
+
+/* ===================== 6. PERSONALIZATION & PALETTES ===================== */
+const nm = $('#nm');
+nm.value = name;
+function setGreet() {
+  const g = $('#greet');
+  g.textContent = name
+    ? `Hey ${name}, may 2027 bring you the light you've been waiting for ✨`
+    : 'Type your name below and watch the magic happen ✨';
+  gsap.fromTo(g, { y: 18, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: .8, ease: 'power3.out' });
+}
+function updateLetter() { $('#ldear').textContent = name ? `Dear ${name},` : 'Dear friend,'; }
+nm.addEventListener('input', () => { name = nm.value.trim().slice(0, 20); setGreet(); updateLetter(); });
+
+const PALETTES = {
+  sunset: ['#ffd27a', '#ff4fa3', '#3ec7ff'],
+  ocean: ['#7ff5ff', '#3ec7ff', '#4d7cff'],
+  aurora: ['#9dffb0', '#b58cff', '#3ee6c7']
+};
+$$('.sw').forEach(b => b.addEventListener('click', () => {
+  const [g, p, bl] = PALETTES[b.dataset.pal], r = document.documentElement.style;
+  r.setProperty('--gold', g); r.setProperty('--pink', p); r.setProperty('--blue', bl);
+  $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+  rocket(W * .5); pop();
+}));
+
+/* ===================== 7. COUNTDOWN ===================== */
+const units = ['days', 'hours', 'minutes', 'seconds'];
+const flipEls = Object.fromEntries(units.map(u => [u, $('#f-' + u)]));
+let celebrated = false;
+
+function setFlip(el, v) {
+  const n = el.querySelector('.num');
+  if (n.textContent === v) return;
+  n.textContent = v;
+  n.classList.remove('flip-anim'); void n.offsetWidth; n.classList.add('flip-anim');
+}
+
+function celebrate() {
+  celebrated = true;
+  $('#zero').textContent = '🎉 Welcome, 2027!';
+  gsap.fromTo('#zero', { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2)' });
+  let n = 0;
+  const iv = setInterval(() => { rocket(Math.random() * W * .9 + W * .05); if (++n > 14) clearInterval(iv); }, 380);
+  for (let i = 0; i < 4; i++) setTimeout(() => confetti(Math.random() * W, H * .3, 120), i * 400);
+  pop();
+}
+
+function tickCountdown() {
+  let d = TARGET - new Date();
+  if (d <= 0) { d = 0; if (!celebrated) celebrate(); }
+  else $('#countnote').textContent = `${Math.floor(d / 864e5)} days, ${Math.floor(d / 36e5) % 24} hours until the countdown ends.`;
+  const v = {
+    days: Math.floor(d / 864e5),
+    hours: Math.floor(d / 36e5) % 24,
+    minutes: Math.floor(d / 6e4) % 60,
+    seconds: Math.floor(d / 1e3) % 60
+  };
+  for (const u of units) setFlip(flipEls[u], String(v[u]).padStart(2, '0'));
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* ===================== 8. FORTUNE ===================== */
+const FORTUNES = [
+  'A bold idea you have been hiding will finally see the light of day.',
+  'Someone will surprise you with kindness exactly when you need it.',
+  'Your patience is about to pay off in ways you did not expect.',
+  'A long-awaited yes is on its way. Keep asking.',
+  'Rest is productive too. Take one slow Sunday just for yourself.',
+  'You will laugh harder in 2027 than you did in 2026.',
+  'The door you keep looking at is about to open. Walk through it.'
+];
+$('#fortuneBtn').addEventListener('click', () => {
+  const out = $('#fortuneOut');
+  out.textContent = FORTUNES[(Math.random() * FORTUNES.length) | 0];
+  if (!RM) gsap.fromTo(out, { rotateX: -90, opacity: 0 }, { rotateX: 0, opacity: 1, duration: .8, ease: 'back.out(1.4)' });
+  burst(innerWidth / 2, innerHeight * .6, 40, 4, COL, .04, .02);
+});
+
+const MOODS = [
+  [30, 'Nervous but hopeful 🌱'],
+  [60, 'Curious and calm 🌙'],
+  [85, 'Excited and ready 🚀'],
+  [101, 'Unstoppable 🔥']
+];
+$('#mood').addEventListener('input', e => {
+  const v = +e.target.value, m = MOODS.find(([t]) => v < t)[1];
+  $('#moodOut').textContent = m;
+});
+
+/* ===================== 9. RESOLUTIONS ===================== */
+const resList = $('#rlist');
+let resolutions = [];
+$('#rform').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = $('#rin'), text = inp.value.trim();
+  if (!text) return inp.focus();
+  if (resolutions.length >= 6) { $('#rlist').insertAdjacentHTML('afterbegin', ''); inp.placeholder = 'Six is the max. Remove one first!'; return; }
+  const li = document.createElement('li');
+  li.className = 'seal';
+  li.textContent = text;
+  const del = document.createElement('button');
+  del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'Remove ' + text);
+  del.addEventListener('click', () => {
+    resolutions = resolutions.filter(r => r !== li);
+    li.remove();
+    if (!resolutions.length) resList.innerHTML = '<li class="empty">No resolutions yet. Your future self is waiting.</li>';
+  });
+  li.appendChild(del);
+  if (!resolutions.length) resList.innerHTML = '';
+  resolutions.push(li);
+  resList.appendChild(li);
+  const r = li.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 30, 4, COL, .05, .02);
+  inp.value = ''; inp.placeholder = 'e.g. Read 12 books, Learn to surf';
+});
+
+/* ===================== 10. RECAP COUNT-UP ===================== */
+$$('[data-count]').forEach(el => {
+  const target = +el.dataset.count, o = { v: 0 };
+  if (RM) { el.textContent = target; return; }
+  gsap.to(o, {
+    v: target, duration: 2, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(o.v),
+    scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+  });
+});
+
+/* ===================== 11. WISH CARDS ===================== */
+const WD = [
+  ['May this year be perfect', 'Let the small moments feel like celebrations.'],
+  ['May your smile never fade', 'Even on hard days, may you find a reason to smile.'],
+  ['New dreams, new beginnings', 'Start the thing in your heart. The year is wide open.'],
+  ['A cup of chai and a quiet night', 'Make time for yourself. Rest is a resolution too.'],
+  ['Bright paths, clear minds', 'Choose what is right for you at every new turn.'],
+  ['Friendship, love and trust', 'May the people who matter stay close and the days feel precious.']
+];
+$('#wgrid').innerHTML = WD.map(([t, b]) => `
+  <div class="wish-wrap">
+    <div class="wish" role="button" tabindex="0" aria-pressed="false" aria-label="Wish: ${t}. Tap to reveal">
+      <div class="inner">
+        <div class="face front glass"><h3>${t}</h3><span class="hint">tap to reveal</span></div>
+        <div class="face back glass"><p>${b}</p></div>
+      </div>
+    </div>
+  </div>`).join('');
+
+$$('.wish').forEach(c => {
+  const flip = () => { const on = c.classList.toggle('flipped'); c.setAttribute('aria-pressed', on); if (on) burst(...centerOf(c), 24, 3.5, COL, .04, .02); };
+  c.addEventListener('click', flip);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  if (FINE && !RM) {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      gsap.to(c, { rotateX: (.5 - y) * 18, rotateY: (x - .5) * 18, duration: .4, ease: 'power2.out', transformPerspective: 900 });
+    });
+    c.addEventListener('pointerleave', () => gsap.to(c, { rotateX: 0, rotateY: 0, duration: .7, ease: 'elastic.out(1,.5)' }));
+  }
+});
+function centerOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+/* ===================== 12. LETTER ===================== */
+const LETTER = "2026 gave us some beautiful memories and a few hard lessons. For 2027, I only wish that you become exactly who you want to be, that every hard day is followed by a warm cup of chai and a fresh start, and that you remember to rest, laugh often and never shrink yourself to fit someone else's picture. You are doing better than you think. Happy New Year 2027! 💛";
+$('#lbody').innerHTML = LETTER.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+updateLetter();
+
+/* ===================== 13. MINI GAME ===================== */
+const field = $('#field'), scoreEl = $('#score'), gmsg = $('#gmsg');
+let items = [], gOn = false, score = 0, spawnIv = null;
+
+function spawnItem() {
+  const el = document.createElement('button');
+  el.className = 'item'; el.type = 'button';
+  el.textContent = Math.random() < .7 ? '⭐' : '🎁';
+  el.setAttribute('aria-label', 'Catch');
+  el.style.left = Math.random() * Math.max(10, field.clientWidth - 44) + 'px';
+  field.appendChild(el);
+  const it = { el, y: -44, v: 1.5 + Math.random() * 1.6 + score * .12, dead: false };
+  items.push(it);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); catchIt(it); });
+}
+
+function catchIt(it) {
+  if (!gOn || it.dead) return;
+  it.dead = true; score++; scoreEl.textContent = score;
+  const r = it.el.getBoundingClientRect();
+  gsap.to(it.el, { scale: 1.9, opacity: 0, rotate: 40, duration: .3, ease: 'power2.out', onComplete: () => it.el.remove() });
+  burst(r.left + r.width / 2, r.top + r.height / 2, 26, 4.5, COL, .04, .02);
+  gmsg.textContent = score >= 10 ? '' : ['Nice catch!', 'Keep going!', 'Sparkling!', 'On fire 🔥'][score % 4];
+  if (score >= 10) win();
+}
+
+function gLoop() {
+  if (!gOn) return;
+  const fh = field.clientHeight;
+  for (const it of items) {
+    if (it.dead) continue;
+    it.y += it.v;
+    it.el.style.transform = `translateY(${it.y}px)`;
+    if (it.y > fh) { it.dead = true; it.el.remove(); }
+  }
+  items = items.filter(i => !i.dead);
+  requestAnimationFrame(gLoop);
+}
+
+function win() {
+  gOn = false; clearInterval(spawnIv);
+  items.forEach(i => i.dead = true); items = []; field.innerHTML = '';
+  gmsg.textContent = "You're a champion! 🏆";
+  const r = field.getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height / 3, 160);
+  setTimeout(() => confetti(r.left + r.width / 2, r.top, 100), 400);
+  $('#gstart').textContent = 'Play again';
+}
+
+$('#gstart').addEventListener('click', e => {
+  const wasOn = gOn;
+  score = 0; scoreEl.textContent = 0;
+  field.innerHTML = ''; items = [];
+  gOn = true;
+  gmsg.textContent = 'Go go go! ⭐';
+  e.currentTarget.textContent = 'Restart';
+  clearInterval(spawnIv); spawnIv = setInterval(spawnItem, 620);
+  if (!wasOn) requestAnimationFrame(gLoop);
+});
+
+/* ===================== 14. MAGNETIC BUTTONS ===================== */
+function magnetic(el, str = .3) {
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * str, y: (e.clientY - r.top - r.height / 2) * str, duration: .3, ease: 'power2.out' });
+  });
+  el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1,.35)' }));
+}
+$$('.mag').forEach(el => magnetic(el, parseFloat(el.dataset.str) || .3));
+
+/* ===================== 15. GLOBAL CLICKS, KEYS & PROGRESS ===================== */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn');
+  if (!b) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 700);
+}, { passive: true });
+
+document.addEventListener('click', e => {
+  if (!e.clientX && !e.clientY) return;
+  if (e.target.closest('button,input,a,label,form,.item,.wish,.seal')) return;
+  burst(e.clientX, e.clientY, 70, 5.5);
+});
+
+$('#fwbtn').addEventListener('click', () => {
+  for (let i = 0; i < 3; i++) setTimeout(() => rocket(W * (.2 + .3 * i)), i * 250);
+});
+
+addEventListener('keydown', e => {
+  if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input,textarea')) rocket(Math.random() * W);
+});
+
+$('#snd').addEventListener('click', e => {
+  soundOn = !soundOn;
+  const b = e.currentTarget;
+  b.setAttribute('aria-pressed', soundOn);
+  b.textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) pop();
+});
+
+$('#share').addEventListener('click', async () => {
+  const u = new URL(location.href);
+  u.search = name ? '?name=' + encodeURIComponent(name) : '';
+  const url = u.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $('#shareMsg').textContent = 'Link copied! ✨';
+  } catch (_) {
+    $('#shareMsg').textContent = 'Copy this link: ' + url;
+  }
+});
+
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  gsap.set('#prog', { scaleX: max > 0 ? scrollY / max : 0 });
+}
+addEventListener('scroll', updateProgress, { passive: true });
+
+/* ===================== 16. SCROLL ANIMATIONS ===================== */
+function setupScroll() {
+  if (RM) return;
+  gsap.utils.toArray('[data-reveal]').forEach(el => gsap.from(el, {
+    y: 50, opacity: 0, filter: 'blur(12px)', duration: 1.1, ease: 'power3.out',
+    scrollTrigger: { trigger: el, start: 'top 88%' }
+  }));
+  gsap.utils.toArray('[data-speed]').forEach(el => gsap.fromTo(el, { y: 0 }, {
+    y: () => -parseFloat(el.dataset.speed) * 4, ease: 'none',
+    scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true }
+  }));
+  gsap.from('.wish-wrap', {
+    y: 60, opacity: 0, stagger: .12, duration: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: '#wgrid', start: 'top 85%' }
+  });
+  gsap.from('#lbox', {
+    rotateX: -25, scaleY: .7, opacity: 0, transformOrigin: 'top center', duration: 1.2, ease: 'power3.out',
+    scrollTrigger: { trigger: '#lbox', start: 'top 80%' }
+  });
+  gsap.from('#lbox .w', {
+    opacity: 0, y: 8, stagger: .035, duration: .5,
+    scrollTrigger: { trigger: '#lbox', start: 'top 70%' }
+  });
+}
+setupScroll();
+
+/* ===================== 17. BOOT ===================== */
+function boot() {
+  gsap.to('#loader', { opacity: 0, duration: .8, ease: 'power2.inOut', onComplete: () => $('#loader')?.remove() });
+  typeTitle();
+  setGreet();
+  if (!RM) gsap.from('.kicker,.namebox,.palette,.scroll-ind', { y: 30, opacity: 0, stagger: .2, duration: 1, ease: 'power3.out', delay: .4 });
+}
+setTimeout(boot, RM ? 200 : 1700);
+</script>
+</body>
+</html>
